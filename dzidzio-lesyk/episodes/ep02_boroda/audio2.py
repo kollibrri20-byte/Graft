@@ -164,10 +164,11 @@ def build_audio(path, TL, dur):
             segs[-1][2] = e["t1"]
         else:
             segs.append([mu, e["t0"], e["t1"]])
+    voiced = any("voice" in e for e in TL)
     for mu, a, b in segs:
         d = b - a + 0.15
         if mu == "polka":
-            m.add(polka(d, seed=int(a)), a, 0.22, fade=0.3)
+            m.add(polka(d, seed=int(a)), a, 0.09 if voiced else 0.22, fade=0.3)
         elif mu == "soft":
             m.add(soft_pad(d), a, 0.5, fade=0.5)
         elif mu == "tension":
@@ -175,6 +176,8 @@ def build_audio(path, TL, dur):
         elif mu == "final":
             m.add(polka(d, seed=3, tempo=152, final=True), a, 0.45, fade=0.05)
     for e in TL:
+        if "voice" in e:
+            m.add(e["voice"], e["t0"] + 0.05, 1.0)
         for name, dt in e.get("sfx") or []:
             vol = 0.35 if name in ("clipper", "tension", "siren", "crickets") else 0.6
             if name == "clipper" and e.get("shave"):

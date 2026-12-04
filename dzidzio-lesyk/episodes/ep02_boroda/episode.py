@@ -300,6 +300,44 @@ def speech_dur(text, slow=1.0):
     return max(1.0, (0.45 + len(text) / 14.5) * slow)
 
 
+VOICE_DIR = os.path.join(ROOT, "out", "voices")
+VSR = 44100
+
+
+def load_voice(i):
+    """Голос репліки i (out/voices/<i>.mp3): обрізана тиша, моно 44.1 кГц, огинаюча для губ."""
+    src = os.path.join(VOICE_DIR, f"{i}.mp3")
+    if not os.path.exists(src):
+        return None
+    wav = os.path.join(VOICE_DIR, f"{i}.wav")
+    if not os.path.exists(wav) or os.path.getmtime(wav) < os.path.getmtime(src):
+        flt = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,"
+               "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af", flt, "-ac", "1", "-ar",
+                        str(VSR), wav], check=True)
+    import wave
+    import numpy as np
+    with wave.open(wav) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    hop = VSR // 50
+    n = len(x) // hop
+    rms = np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1)) if n else np.zeros(1)
+    env = np.clip(rms / (np.percentile(rms, 90) + 1e-6), 0, 1.2)
+    return x, env
+
+
+class VoiceLips:
+    def __init__(self, env, t0):
+        self.env, self.t0 = env, t0
+
+    def __call__(self, t):
+        k = int((t - self.t0) * 50)
+        if k < 0 or k >= len(self.env):
+            return 0.0
+        v = float(self.env[k])
+        return 0.0 if v < 0.12 else min(1.0, 0.15 + 0.85 * v)
+
+
 def build_timeline():
     t = 0.0
     state = dict(cam=None, mood="day", who=CLEAR, ui=False, counter=0, police=False, music="polka",
@@ -308,6 +346,9 @@ def build_timeline():
     counter_prev = 0
     for i, b in enumerate(BEATS):
         d = b["dur"] if b["dur"] else speech_dur(b["text"], b.get("slow", 1.0))
+        voice = load_voice(i) if b["sp"] else None
+        if voice is not None:
+            d = len(voice[0]) / VSR + 0.2
         for k in ("mood", "who", "ui", "police", "music", "beard"):
             if k in b:
                 state[k] = b[k]
@@ -318,7 +359,10 @@ def build_timeline():
                  ui=state["ui"], police=state["police"], music=state["music"], beard=state["beard"],
                  c0=counter_prev, c1=b.get("counter", counter_prev))
         counter_prev = e["c1"]
-        if b["sp"]:
+        if voice is not None:
+            e["voice"] = voice[0]
+            e["lips"] = VoiceLips(voice[1], t + 0.05)
+        elif b["sp"]:
             e["lips"] = LipSync(b["text"], t, t + d, seed=i)
         out.append(e)
         t += d + (0.15 if b["sp"] else 0.0)
@@ -1040,6 +1084,10 @@ def main():
         print("DUR", DUR)
         return
     a0, a1, name = 0.0, DUR, "ep02_boroda"
+    if "--beats-range" in sys.argv:
+        i = sys.argv.index("--beats-range")
+        a, b = int(sys.argv[i + 1]), int(sys.argv[i + 2])
+        a0, a1, name = TL[a]["t0"], TL[b]["t1"], "ep02_urivok"
     if "--range" in sys.argv:
         i = sys.argv.index("--range")
         a0, a1, name = float(sys.argv[i + 1]), float(sys.argv[i + 2]), "ep02_urivok"
