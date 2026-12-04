@@ -20,7 +20,7 @@ import cairo
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
-from engine.characters import DEFAULT_POSE, EMOTIONS, Bodya, Dzidzio  # noqa: E402
+from engine.characters import DEFAULT_POSE, EMOTIONS, Dzidzio, Lesyk, Yulik  # noqa: E402
 from engine.toon import Track, clamp, ease, ell, fill, lerp, lerpv, pulse, rrect, text_center, hexc  # noqa: E402
 from engine import world as Wd  # noqa: E402
 
@@ -31,19 +31,23 @@ CLIP = DI["end"] - DI["start"]
 END_CARD = 3.5
 DUR = CLIP + END_CARD
 ENV, THR = DI["env"], DI["thr"]
-SPK_NAME = {0: "B", 1: "D"}      # нижчий голос -> Бодя, вищий -> Дзідзьо
-B, D = Bodya(), Dzidzio()
-B_X, D_X, TREE_X = 700, 1250, 520
+# Голос (кластер з diarize.py) -> герой. Поправте тут, якщо розподіл неправильний.
+SPK_NAME = {0: "D", 1: "L", 2: "Y"}
+# Хто і де стоїть: (персонаж, x, обличчям за замовчуванням)
+CAST = {"Y": (Yulik(), 560, 1), "D": (Dzidzio(), 960, -1), "L": (Lesyk(), 1360, -1)}
+# Окремі репліки, перепризначені вручну: (початок у сек від початку уривка, герой)
+OVERRIDES = {}
+TREE_X = 300
 
 # --- репліки -> ходи (turns)
 turns = []
 for s in DI["segs"]:
-    who = SPK_NAME[s["spk"]]
+    who = OVERRIDES.get(s["t0"], SPK_NAME[s["spk"]])
     if turns and turns[-1][0] == who and s["t0"] - turns[-1][2] < 1.2:
         turns[-1][2] = s["t1"]
     else:
         turns.append([who, s["t0"], s["t1"]])
-SEGS = [(SPK_NAME[s["spk"]], s["t0"], s["t1"]) for s in DI["segs"]]
+SEGS = [(OVERRIDES.get(s["t0"], SPK_NAME[s["spk"]]), s["t0"], s["t1"]) for s in DI["segs"]]
 
 
 def speaking(who, t):
@@ -99,17 +103,20 @@ def gesture_track(who, gests, rest, seed):
     return Track(kR), Track(kL), Track(kP)
 
 
-B_R, B_L, B_P = gesture_track("B", GEST_B, ((-6, 150), (-6, 150)), 1)
-D_R, D_L, D_P = gesture_track("D", GEST_D, ((-24, 118), (-24, 118)), 2)
+GEST_L = [((12, 152), (12, 152)), ((90, -20), (12, 152)), ((-60, 72), (-56, 84)),
+          ((60, 30), (60, 30)), ((-40, -110), (12, 152)), ((120, -15), (12, 152))]
+REST = {"D": ((-24, 118), (-24, 118)), "L": ((-60, 72), (-56, 84)), "Y": ((12, 140), (12, 140))}
+TRK = {who: gesture_track(who, g, REST[who], i + 1)
+       for i, (who, g) in enumerate((("D", GEST_D), ("L", GEST_L), ("Y", GEST_B)))}
 
 
 def emo_for(who, t):
     if speaking(who, t) or (current_turn(t) and current_turn(t)[0] == who):
         lv = max(loud(t + dt) for dt in (-0.4, -0.2, 0, 0.2, 0.4))
         if lv > 0.75:
-            return "angry" if who == "B" else "excited"
-        return "neutral" if who == "B" else "proud"
-    return "deadpan" if who == "B" else "annoyed"
+            return {"D": "excited", "L": "angry", "Y": "excited"}[who]
+        return {"D": "proud", "L": "neutral", "Y": "smug"}[who]
+    return {"D": "neutral", "L": "deadpan", "Y": "smug"}[who]
 
 
 def emo_blend(who, t):
@@ -128,24 +135,25 @@ def pose(who, t):
     P = dict(DEFAULT_POSE)
     P.update(emo_blend(who, t))
     tk = 1.0 if speaking(who, t) else 0.0
-    if who == "B":
-        P.update(x=B_X, face=1, sit=1.0, hand_R=B_R(t), hand_L=B_L(t), point_R=B_P(t), t=t,
-                 look=(0.6, 0), breathe=0.5)
-    else:
-        P.update(x=D_X, face=-1, hand_R=D_R(t), hand_L=D_L(t), point_R=D_P(t), t=t,
-                 look=(0.6, 0), breathe=1.9)
+    ch, x, face = CAST[who]
+    if who == "D":  # Дзідзьо в центрі повертається до того, хто говорить / до кого говорить
+        prev = [w for w, a, b in turns if a <= t and w != "D"]
+        face = 1 if prev and prev[-1] == "Y" else -1
+    R, L_, Pt = TRK[who]
+    P.update(x=x, face=face, hand_R=R(t), hand_L=L_(t), point_R=Pt(t), t=t,
+             look=(0.6, 0), breathe={"D": 1.9, "L": 0.4, "Y": 3.1}[who])
     P["mouth"] = mouth(who, t)
     P["tilt"] += tk * 3 * math.sin(t * 6.1 + (who == "D")) + (1 - tk) * 1.5 * math.sin(t * 0.7)
     P["bob"] += tk * 2.5 * math.sin(t * 10.5)
     if not tk and current_turn(t) and current_turn(t)[0] != who:  # слухач інколи киває
         P["tilt"] += 4 * max(0, math.sin(t * 2.3)) ** 8
-    P["eye_open"] *= blink(t, 0 if who == "B" else 1)
+    P["eye_open"] *= blink(t, {"D": 0, "L": 1, "Y": 2}[who])
     return P
 
 
 # --- камера: на початку ходу — середній план мовця, у довгих ходах чергуємо плани
-SHOT = {"B": [(760, 560, 1.7), (720, 520, 2.3)], "D": [(1170, 500, 1.7), (1230, 480, 2.3)],
-        "W": [(975, 540, 1.05)]}
+SHOT = {"Y": [(680, 500, 1.7), (580, 460, 2.3)], "D": [(960, 500, 1.7), (960, 480, 2.3)],
+        "L": [(1260, 500, 1.7), (1350, 460, 2.3)], "W": [(960, 540, 1.05)]}
 
 
 def build_shots():
@@ -192,14 +200,13 @@ def render_frame(t, W=1920, H=1080):
         ctx.save()
         apply_cam(ctx, cam, 1.0)
         Wd.draw_forest_mid(ctx, t)
-        Wd.draw_big_tree(ctx, 1700, 800, 120)
+        Wd.draw_big_tree(ctx, 1720, 800, 120)
         Wd.draw_big_tree(ctx, TREE_X, 840, 170)
-        Wd.draw_log(ctx, B_X + 10, 930, 280, 130)
-        for x, w in ((B_X, 80), (D_X, 85)):
-            ell(ctx, x, 933, w, 14)
+        for who, (ch, x, face) in CAST.items():
+            ell(ctx, x, 933, 80, 14)
             fill(ctx, (0.1, 0.15, 0.05), 0.3)
-        B.draw(ctx, pose("B", t))
-        D.draw(ctx, pose("D", t))
+        for who, (ch, x, face) in CAST.items():
+            ch.draw(ctx, pose(who, t))
         ctx.restore()
         g = cairo.RadialGradient(960, 540, 500, 960, 540, 1250)
         g.add_color_stop_rgba(0, 0, 0, 0, 0)
