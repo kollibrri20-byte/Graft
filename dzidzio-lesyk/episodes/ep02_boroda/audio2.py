@@ -1,4 +1,4 @@
-"""Звук серії 2: музика за станом бітів + ефекти. Голосів поки немає (додаються в кінці)."""
+"""Звук серії 2: музика за станом бітів + ефекти + голоси (якщо є в TL)."""
 import os
 import sys
 
@@ -142,6 +142,8 @@ def soft_pad(d):
     for i in range(0, len(t), max(seg, 1)):
         ch = chords[(i // max(seg, 1)) % 4]
         n = min(seg, len(t) - i)
+        if n < int(0.9 * SR):  # хвостик коротший за фейди — пропускаємо
+            break
         tt_ = np.arange(n) / SR
         x[i:i + n] += sum(np.sin(2 * np.pi * nf(c) * tt_) for c in ch) * env(n, 0.4, 0.4)
     return lp(x, 1500) * 0.25
