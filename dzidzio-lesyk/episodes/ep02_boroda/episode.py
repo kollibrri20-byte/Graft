@@ -824,7 +824,7 @@ def draw_actors(ctx, e, t, cam):
     if e.get("cocoon"):
         m = mark(cam, "B_ham")
         P = char_pose("D", e, t, 0, 0, 1, None)
-        draw_cocoon(ctx, m["x"] + m["h"] * 0.12, m["y"] + m["h"] * 0.05, m["h"] / 540 * 0.95, t, P)
+        draw_cocoon(ctx, m["x"] + m["h"] * 0.45, m["y"] - m["h"] * 0.05, m["h"] / 540 * 0.95, t, P)
     for depth, k, mk, m in items:
         s = m["h"] / 540
         x, y = m["x"], m["y"]
@@ -833,7 +833,7 @@ def draw_actors(ctx, e, t, cam):
             P["sit"] = 1.0
         if k == "B" and mk == "B_ham":
             P["sit"] = 1.0
-            P["y"] = y + CAST["B"].SEAT * s * 0.9 + 0.2 * m["h"]
+            P["y"] = y + CAST["B"].SEAT * s * 0.9 + {"oak_up": 0.2, "oak": -0.12}.get(cam, 0) * m["h"]
             P["hand_R"] = P["hand_R"] if P["hand_R"] != REST["B"] else (-30, 60)
         if k == "L" and e.get("lesyk_jump") and mk == "D":
             P["y"] = y - 150 * s
@@ -869,14 +869,14 @@ def draw_actors(ctx, e, t, cam):
         creek = "water" in fxs and k == "D"
         if creek:
             ctx.save()
-            ctx.rectangle(-500, -500, 3000, y - m["h"] * 0.3 + 500)
+            ctx.rectangle(-500, -500, 3000, y - m["h"] * 0.14 + 500)
             ctx.clip()
         CAST[k].draw(ctx, P, props)
         if creek:
             ctx.restore()
             for r in range(3):
                 rr = (t * 0.8 + r / 3) % 1
-                ell(ctx, x, y - m["h"] * 0.3, 60 * s * (1 + rr * 2), 12 * s * (1 + rr))
+                ell(ctx, x, y - m["h"] * 0.14, 60 * s * (1 + rr * 2), 12 * s * (1 + rr))
                 stroke(ctx, (1, 1, 1), 3, 0.6 * (1 - rr))
         if k == "D" and "crayfish" in fxs:
             hx, hy = head_world("D", P)
@@ -896,20 +896,25 @@ def draw_actors(ctx, e, t, cam):
                 stroke(ctx, hexc('#4a3021'), 3 * s)
     if e.get("climb") or e.get("fall"):
         m = mark(cam, "B_ham")
-        tr = mark(cam, "D")
+        tr = mark(cam, "trunk")
         s = tr["h"] / 540
         p = clamp((t - e["t0"]) / (e["t1"] - e["t0"]))
         P = char_pose("D", e, t, 0, 0, s, None)
+        top = m["y"] - 0.35 * m["h"]
         if e.get("climb"):
-            x = lerp(tr["x"] - 80 * s, m["x"] - 120 * s, p)
-            y = lerp(tr["y"], m["y"] - 120 * s, ease(p))
-            P.update(x=x, y=y, hand_R=(30, -120 + 20 * math.sin(t * 8)), hand_L=(30, -110 - 20 * math.sin(t * 8)),
-                     liftL=30 * max(0, math.sin(t * 8)), liftR=30 * max(0, -math.sin(t * 8)), face=1,
-                     **EMOTIONS["angry"])
+            # лізе по стовбуру ривками
+            step = (p * 6) % 1
+            q = (int(p * 6) + ease(step)) / 6
+            P.update(**EMOTIONS["angry"])
+            P.update(x=tr["x"] + 0.1 * tr["h"], y=lerp(tr["y"], top, q), face=-1,
+                     hand_R=(30, -120 + 25 * math.sin(t * 8)), hand_L=(30, -110 - 25 * math.sin(t * 8)),
+                     liftL=40 * max(0, math.sin(t * 8)), liftR=40 * max(0, -math.sin(t * 8)), tilt=-6)
         else:
-            y0, y1 = m["y"] - 120 * s, m["y"] + 60 * s
-            P.update(x=m["x"] - 60 * s, y=lerp(y0 - 200 * s, y1, ease(p) ** 2), **EMOTIONS["shocked"])
-            P["hand_R"], P["hand_L"] = (60, -100), (60, -100)
+            x1 = m["x"] + 0.45 * m["h"]
+            q = ease(p) ** 2
+            P.update(**EMOTIONS["shocked"])
+            P.update(x=lerp(tr["x"] + 0.1 * tr["h"], x1, q), y=lerp(top, m["y"] + 0.5 * m["h"], q),
+                     hand_R=(60, -100), hand_L=(60, -100), tilt=200 * q)
         CAST["D"].draw(ctx, P)
     if "dish" in fxs:
         p = ease(clamp((t - e["t0"]) / 1.5))
