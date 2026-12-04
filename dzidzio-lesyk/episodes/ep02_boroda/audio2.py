@@ -186,6 +186,9 @@ def build_audio(path, TL, dur):
                 m.add(clipper(e["t1"] - e["t0"]), e["t0"] + dt, 0.4)
                 continue
             m.add(FX[name](), e["t0"] + dt, vol)
+        if e.get("subscribe"):
+            d = e["t1"] - e["t0"]
+            m.add(sfx.click(), e["t0"] + d * 0.45, 0.5)
         if e.get("don"):
             m.add(donation(), e["t0"], 0.55)
         if e.get("shake"):

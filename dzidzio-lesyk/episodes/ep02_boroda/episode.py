@@ -111,6 +111,10 @@ B("L", "Я… тебе… люблю… довбойобе.", cam=("med_l", 2.4,
   counter=312)
 B("D", "Бачиш? Триста дванадцять. До ста тисяч — як до Польщі пішки.", cam=("med_d", 1.7, "D"),
   emo={"D": "smug"}, hand={"D": ((-24, 118), (-24, 118))})
+# заклик підписатись: у субтитрі «X», голос читає «ікс» (файл out/voices/sub.mp3)
+B("Y", "Так, хто дивиться — підпишіться на канал X. Бо це тільки перша частина.",
+  cam=("med_y", 1.7, "Y"), emo={"Y": "smug"}, fx=["phone_y"], subscribe=True, vkey="sub",
+  sfx=[("ding", 0.3)])
 
 # ---- АКТ 2 · ГРИЦЬ ПАВУК
 B(None, dur=1.6, cam=("wide", 1.0, None), sfx=[("crack", 0.2), ("crack", 0.9)], music=None,
@@ -346,7 +350,7 @@ def build_timeline():
     counter_prev = 0
     for i, b in enumerate(BEATS):
         d = b["dur"] if b["dur"] else speech_dur(b["text"], b.get("slow", 1.0))
-        voice = load_voice(i) if b["sp"] else None
+        voice = load_voice(b.get("vkey", i)) if b["sp"] else None
         if voice is not None:
             d = len(voice[0]) / VSR + 0.2
         for k in ("mood", "who", "ui", "police", "music", "beard"):
@@ -764,6 +768,54 @@ def draw_donation(ctx, e, t):
     ctx.restore()
 
 
+def draw_subscribe(ctx, e, t):
+    """Плашка «підпишись на канал X · частина 1» з кнопкою, яку «натискає» курсор."""
+    if not e.get("subscribe"):
+        return
+    p = t - e["t0"]
+    a = clamp(p / 0.25) * (1 - clamp((t - e["t1"]) / 0.3))
+    if a <= 0:
+        return
+    sc = ease_out_back(clamp(p / 0.35))
+    dur = e["t1"] - e["t0"]
+    pressed = p > dur * 0.45
+    ctx.save()
+    ctx.translate(960, 165)
+    ctx.scale(max(sc, 1e-3), max(sc, 1e-3))
+    rrect(ctx, -440, -85, 880, 170, 26)
+    ctx.set_source_rgba(0.08, 0.08, 0.1, 0.92 * a)
+    ctx.fill()
+    # логотип каналу: велика X у колі
+    ctx.arc(-350, 0, 58, 0, 2 * math.pi)
+    fill(ctx, (0.95, 0.85, 0.2), a)
+    text_center(ctx, "X", -350, 0, 70, (0.08, 0.08, 0.1), alpha=a)
+    text_center(ctx, "КАНАЛ X", -110, -28, 46, (1, 1, 1), alpha=a)
+    text_center(ctx, "ЧАСТИНА 1", -110, 30, 30, (0.95, 0.85, 0.2), alpha=a)
+    # кнопка
+    bx, bw = 230, 300
+    rrect(ctx, bx - bw / 2, -40, bw, 80, 40)
+    fill(ctx, (0.35, 0.35, 0.38) if pressed else (0.9, 0.12, 0.15), a)
+    text_center(ctx, "ВИ ПІДПИСАНІ ✓" if pressed else "ПІДПИСАТИСЬ", bx, 0, 28, (1, 1, 1), alpha=a)
+    # курсор під'їжджає й натискає
+    q = clamp((p - dur * 0.15) / (dur * 0.3))
+    cxp, cyp = lerp(420, bx + 40, ease(q)), lerp(150, 20, ease(q))
+    k = 0.85 if abs(p - dur * 0.45) < 0.12 else 1.0
+    ctx.save()
+    ctx.translate(cxp, cyp)
+    ctx.scale(k, k)
+    ctx.move_to(0, 0)
+    for x, y in ((0, 44), (11, 33), (20, 52), (28, 48), (19, 30), (34, 30)):
+        ctx.line_to(x, y)
+    ctx.close_path()
+    ctx.set_source_rgba(1, 1, 1, a)
+    ctx.fill_preserve()
+    ctx.set_source_rgba(0, 0, 0, a)
+    ctx.set_line_width(3)
+    ctx.stroke()
+    ctx.restore()
+    ctx.restore()
+
+
 # ------------------------------------------------------------------ кадр
 def cam_transform(e, t):
     """2D-камера поверх 3D-плану: зум і центр на голові фокус-персонажа."""
@@ -1047,6 +1099,7 @@ def render_frame(t, W=1920, H=1080):
     if not (e.get("title") or e.get("endtitle") or e.get("black") or e.get("selfies")):
         draw_stream_ui(ctx, e, t)
         draw_donation(ctx, e, t)
+        draw_subscribe(ctx, e, t)
     # субтитри
     if e["sp"] and e["sp"] != "R":
         al = clamp((t - e["t0"]) / 0.12) * (1 - clamp((t - e["t1"]) / 0.12))
