@@ -466,7 +466,8 @@ class Dzidzio(Toon):
 
 
 # ---------------------------------------------------------------- Лесик
-class Lesyk(Toon):
+class _Slim(Toon):
+    """Базова худорлява фігура (спортивний костюм) для Лесика та Юліка."""
     LEG = 232
     SEAT = 135
     HIP_W = 21
@@ -640,4 +641,179 @@ class Lesyk(Toon):
             for i in range(4):
                 a = P['t'] * 5 + i * math.pi / 2
                 star(ctx, 70 * math.cos(a), -110 + 18 * math.sin(a), 13, 6, 5, a)
+                fill_ol(ctx, hexc('#ffd83a'), 2.5, alpha=P['stars'])
+
+
+# ---------------------------------------------------------------- Лесик (шкірянка)
+class Lesyk(_Slim):
+    """Лесик: коротке темне волосся, прямокутні окуляри, шкіряна куртка поверх футболки."""
+    SH = 54
+    LEATHER = hexc('#26211f')
+    LEATHER_L = hexc('#4a403b')
+    TEE = hexc('#8d949c')
+    JEANS = hexc('#2e3a55')
+
+    def draw_leg(self, ctx, hip, knee, foot, side, sit):
+        limb(ctx, [hip, knee, foot], 34, self.JEANS)
+        ell(ctx, foot[0] + side * 10, foot[1] - 11, 30, 14)
+        fill_ol(ctx, (0.97, 0.97, 0.97), 4)
+        ctx.move_to(foot[0] + side * 10 - 28, foot[1] - 4)
+        ctx.line_to(foot[0] + side * 10 + 28, foot[1] - 4)
+        stroke(ctx, (0.6, 0.6, 0.65), 4)
+
+    def draw_torso(self, ctx, P):
+        ctx.rectangle(-11, -192, 22, 46)
+        fill_ol(ctx, self.SKIN, 3.5)
+        self.torso_path(ctx)
+        ctx.save()
+        ctx.clip_preserve()
+        ctx.set_source_rgb(*self.LEATHER)
+        ctx.fill()
+        # футболка в розстебнутій куртці
+        ctx.move_to(-20, -162)
+        ctx.line_to(20, -162)
+        ctx.line_to(16, 10)
+        ctx.line_to(-16, 10)
+        ctx.close_path()
+        fill_ol(ctx, self.TEE, 3)
+        # лацкани
+        for sd in (-1, 1):
+            ctx.move_to(sd * 20, -162)
+            ctx.line_to(sd * 42, -150)
+            ctx.line_to(sd * 22, -95)
+            ctx.close_path()
+            fill_ol(ctx, self.LEATHER_L, 3)
+        ctx.move_to(-38, -120)
+        ctx.curve_to(-34, -80, -36, -40, -30, -10)
+        stroke(ctx, (1, 1, 1), 3, 0.18)
+        ctx.rectangle(-60, -8, 120, 20)
+        fill(ctx, self.LEATHER_L)
+        ctx.restore()
+        self.torso_path(ctx)
+        stroke(ctx, OL, 4.5)
+
+    def draw_arm(self, ctx, s, e, h, side):
+        limb(ctx, [s, e, h], 30, self.LEATHER)
+        ctx.move_to(s[0], s[1] + 4)
+        ctx.line_to(*e)
+        stroke(ctx, (1, 1, 1), 3, 0.15)
+        dx, dy = h[0] - e[0], h[1] - e[1]
+        L = math.hypot(dx, dy) or 1
+        ctx.move_to(h[0] - dx / L * 16, h[1] - dy / L * 16)
+        ctx.line_to(h[0] - dx / L * 8, h[1] - dy / L * 8)
+        stroke(ctx, OL, 34, cap=0)
+        ctx.move_to(h[0] - dx / L * 16, h[1] - dy / L * 16)
+        ctx.line_to(h[0] - dx / L * 8, h[1] - dy / L * 8)
+        stroke(ctx, self.LEATHER_L, 28, cap=0)
+
+
+# ---------------------------------------------------------------- Юлік
+class Yulik(_Slim):
+    """Юлік: худорлявий, високий чуб, коротка борода, масивні темні окуляри,
+    фірмовий синій спортивний костюм з білими лампасами, синтезатор на ремені."""
+    LEG = 236
+    SH = 48
+    SKIN = hexc('#eec09a')
+    HAIR = hexc('#1f1a18')
+
+    def draw_torso(self, ctx, P):
+        super().draw_torso(ctx, P)
+        # ремінь синтезатора
+        ctx.move_to(-44, -140)
+        ctx.line_to(40, -30)
+        stroke(ctx, OL, 9)
+        ctx.move_to(-44, -140)
+        ctx.line_to(40, -30)
+        stroke(ctx, hexc('#c0262d'), 5)
+        # кейтар по діагоналі
+        ctx.save()
+        ctx.translate(0, -40)
+        ctx.rotate(-0.35)
+        rrect(ctx, -78, -22, 156, 44, 12)
+        fill_ol(ctx, (0.96, 0.96, 0.96), 4)
+        for k in range(12):
+            x = -64 + k * 10
+            ctx.rectangle(x, -8, 9, 24)
+            fill_ol(ctx, (1, 1, 1), 1.5)
+            if k % 7 not in (2, 6):
+                ctx.rectangle(x + 6, -8, 6, 14)
+                fill(ctx, (0.1, 0.1, 0.1))
+        rrect(ctx, 50, -18, 22, 10, 3)
+        fill(ctx, hexc('#c0262d'))
+        ctx.restore()
+
+    def draw_head(self, ctx, P):
+        fx = 7
+        skin = self.SKIN
+        for sd in (-1, 1):
+            ell(ctx, sd * 49, 4, 11, 16)
+            fill_ol(ctx, skin, 3.5)
+        self.face_path(ctx)
+        fill_ol(ctx, skin, 4.5)
+        # тату на шиї (біля вуха)
+        ctx.move_to(-40, 48)
+        ctx.line_to(-34, 60)
+        ctx.line_to(-44, 62)
+        stroke(ctx, (0.2, 0.2, 0.3), 2.5, 0.7)
+        # коротка борода по лінії щелепи + вуса
+        ctx.save()
+        self.face_path(ctx)
+        ctx.clip()
+        ctx.move_to(-52, 0)
+        ctx.curve_to(-46, 30, -30, 30, fx - 16, 30)
+        ctx.curve_to(fx - 6, 22, fx + 10, 22, fx + 20, 30)
+        ctx.curve_to(34, 30, 46, 30, 52, 0)
+        ctx.line_to(60, 90)
+        ctx.line_to(-60, 90)
+        ctx.close_path()
+        fill(ctx, self.HAIR, 0.85)
+        ctx.restore()
+        self.face_path(ctx)
+        stroke(ctx, OL, 4.5)
+        draw_mouth(ctx, fx + 2, 40, 30, P['mouth'], P['smile'])
+        ctx.move_to(fx - 14, 30)
+        ctx.curve_to(fx - 4, 24, fx + 8, 24, fx + 18, 30)
+        stroke(ctx, self.HAIR, 6)
+        ctx.move_to(fx + 1, -6)
+        ctx.curve_to(fx + 4, 4, fx + 10, 12, fx + 10, 17)
+        ctx.curve_to(fx + 8, 23, fx - 2, 23, fx - 4, 18)
+        stroke(ctx, OL, 3.5)
+        ex, ey = 21, -10
+        for sd in (-1, 1):
+            draw_eye(ctx, fx + sd * ex, ey, 8.5, 10, P['eye_open'], P['look'], sd, skin,
+                     P['cross'], 4.6)
+        # масивні темні окуляри (очі ледь видно крізь скло)
+        ctx.save()
+        ctx.translate(fx, ey)
+        ctx.rotate(math.radians(P['glasses_tilt']))
+        for sd in (-1, 1):
+            rrect(ctx, sd * ex - 21, -16, 42, 31, 9)
+            ctx.set_source_rgba(0.08, 0.08, 0.12, 0.62)
+            ctx.fill_preserve()
+            stroke(ctx, (0.04, 0.04, 0.04), 8)
+            ctx.move_to(sd * ex - 13, -9)
+            ctx.line_to(sd * ex - 3, -12)
+            stroke(ctx, (1, 1, 1), 3, 0.5)
+        ctx.move_to(-2, -6)
+        ctx.line_to(2, -6)
+        stroke(ctx, (0.04, 0.04, 0.04), 7)
+        ctx.restore()
+        for sd in (-1, 1):
+            draw_brow(ctx, fx + sd * ex, -40, 28, P['brow_angle'], P['brow_raise'] + 4, 7, sd,
+                      self.HAIR)
+        # фейд на скронях + високий чуб
+        for sd in (-1, 1):
+            smooth(ctx, [(sd * 50, -14), (sd * 53, -46), (sd * 40, -60), (sd * 42, -40)])
+            fill(ctx, (0.45, 0.42, 0.42), 0.8)
+        smooth(ctx, [(-44, -50), (-40, -78), (-20, -112), (10, -130), (40, -122),
+                     (54, -98), (48, -58), (28, -62), (0, -64), (-24, -58)])
+        fill_ol(ctx, self.HAIR, 4)
+        for k in range(3):
+            ctx.move_to(-20 + k * 16, -66)
+            ctx.curve_to(-14 + k * 16, -96, 0 + k * 14, -116, 16 + k * 10, -122)
+            stroke(ctx, (1, 1, 1), 2.5, 0.2)
+        if P['stars'] > 0:
+            for i in range(4):
+                a = P['t'] * 5 + i * math.pi / 2
+                star(ctx, 70 * math.cos(a), -130 + 18 * math.sin(a), 13, 6, 5, a)
                 fill_ol(ctx, hexc('#ffd83a'), 2.5, alpha=P['stars'])
