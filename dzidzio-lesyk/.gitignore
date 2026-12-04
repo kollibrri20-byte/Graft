@@ -4,3 +4,7 @@ out/seg*
 out/preview_*
 __pycache__/
 out/pavuk_*
+out/plates/*.png
+out/ep02_prev_*
+out/plates_log*
+out/e2seg*

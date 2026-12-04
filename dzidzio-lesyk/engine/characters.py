@@ -15,7 +15,7 @@ DEFAULT_POSE = dict(
     hand_L=(12.0, 140.0), hand_R=(12.0, 140.0), point_R=0.0, point_L=0.0,
     tilt=0.0, look=(0.6, 0.0), brow_angle=0.0, brow_raise=0.0, smile=0.2, mouth=0.0,
     eye_open=1.0, cross=0.0, glasses_tilt=0.0, hat_on_head=1.0, breathe=0.0,
-    meat_hat=0.0, cabbage_hat=0.0, stars=0.0, t=0.0,
+    meat_hat=0.0, cabbage_hat=0.0, stars=0.0, t=0.0, beard=1.0, tattoo=0.0, upside=0.0,
 )
 
 EMOTIONS = {
@@ -345,29 +345,57 @@ class Dzidzio(Toon):
         for sd in (-1, 1):
             ell(ctx, fx + sd * 40, 8, 13, 8)
             fill(ctx, (0.9, 0.35, 0.3), 0.28)
-        # борода
-        bpts = [(-64, -16), (-66, 24), (-60, 62), (-44, 96), (-20, 118), (8, 124), (34, 112),
-                (54, 88), (66, 52), (66, 14), (64, -16), (46, 6), (28, 24), (fx, 28),
-                (-20, 24), (-44, 6)]
-        smooth(ctx, bpts)
-        ctx.save()
-        ctx.clip_preserve()
-        ctx.set_source_rgb(*self.BEARD)
-        ctx.fill()
-        ell(ctx, 40, 70, 40, 60)
-        fill(ctx, self.BEARD_D, 0.5)
-        for i in range(12):
-            x = -50 + i * 9
-            ctx.move_to(x, 30 + (i % 3) * 8)
-            ctx.curve_to(x + 4, 60, x - 3, 90, x + 2, 112)
-            stroke(ctx, self.BEARD_L if i % 2 else self.BEARD_D, 2.5, 0.7)
-        ctx.restore()
-        smooth(ctx, bpts)
-        stroke(ctx, OL, 4)
+        # підборіддя (видно, коли борода поголена)
+        if P['beard'] < 1:
+            cpts = [(-64, -16), (-60, 40), (-40, 84), (-12, 104), (fx, 106), (30, 100), (52, 74),
+                    (62, 30), (64, -16)]
+            smooth(ctx, cpts, closed=False)
+            ctx.close_path()
+            fill_ol(ctx, skin, 4)
+            smooth(ctx, cpts, closed=False)
+            ctx.close_path()
+            ctx.save()
+            ctx.clip()
+            ctx.rectangle(-70, 20, 140, 100)
+            fill(ctx, (0.35, 0.3, 0.3), 0.12)
+            if P['tattoo'] > 0:
+                from .toon import text_center
+                ctx.save()
+                ctx.translate(fx, 0)
+                ctx.rotate(-0.04)
+                text_center(ctx, "ЛЕСИК —", 0, 70, 12.5, (0.12, 0.2, 0.45), alpha=0.9 * P['tattoo'])
+                text_center(ctx, "ДОВБОЙОБ", 0, 88, 13.5, (0.12, 0.2, 0.45), alpha=0.9 * P['tattoo'])
+                ctx.restore()
+            ctx.restore()
+        if P['beard'] > 0:
+            ctx.save()
+            if P['beard'] < 1:  # голимо справа наліво
+                ctx.rectangle(-80, -40, 160 * P['beard'], 180)
+                ctx.clip()
+            # борода
+            bpts = [(-64, -16), (-66, 24), (-60, 62), (-44, 96), (-20, 118), (8, 124), (34, 112),
+                    (54, 88), (66, 52), (66, 14), (64, -16), (46, 6), (28, 24), (fx, 28),
+                    (-20, 24), (-44, 6)]
+            smooth(ctx, bpts)
+            ctx.save()
+            ctx.clip_preserve()
+            ctx.set_source_rgb(*self.BEARD)
+            ctx.fill()
+            ell(ctx, 40, 70, 40, 60)
+            fill(ctx, self.BEARD_D, 0.5)
+            for i in range(12):
+                x = -50 + i * 9
+                ctx.move_to(x, 30 + (i % 3) * 8)
+                ctx.curve_to(x + 4, 60, x - 3, 90, x + 2, 112)
+                stroke(ctx, self.BEARD_L if i % 2 else self.BEARD_D, 2.5, 0.7)
+            ctx.restore()
+            smooth(ctx, bpts)
+            stroke(ctx, OL, 4)
+            ctx.restore()
         # рот
         draw_mouth(ctx, fx, 50, 40, P['mouth'], P['smile'])
         # вуса
-        for sd in (-1, 1):
+        for sd in (-1, 1) if P['beard'] > 0.3 else ():
             ctx.move_to(fx, 33)
             ctx.curve_to(fx + sd * 14, 26, fx + sd * 34, 30, fx + sd * 42, 48)
             ctx.curve_to(fx + sd * 30, 44, fx + sd * 16, 44, fx, 40)
