@@ -1039,9 +1039,13 @@ def main():
             print(f"{e['t0']:6.1f} {e['sp'] or '-':2} {e['text'][:60]}")
         print("DUR", DUR)
         return
-    nf = int(DUR * FPS)
+    a0, a1, name = 0.0, DUR, "ep02_boroda"
+    if "--range" in sys.argv:
+        i = sys.argv.index("--range")
+        a0, a1, name = float(sys.argv[i + 1]), float(sys.argv[i + 2]), "ep02_urivok"
+    f0, nf = int(a0 * FPS), int((a1 - a0) * FPS)
     nseg = 16
-    b = [nf * i // nseg for i in range(nseg + 1)]
+    b = [f0 + nf * i // nseg for i in range(nseg + 1)]
     segs = [(b[i], b[i + 1], os.path.join(out, f"e2seg{i:02d}.mp4")) for i in range(nseg)]
     with Pool(os.cpu_count()) as pool:
         paths = pool.map(render_segment, segs)
@@ -1055,8 +1059,9 @@ def main():
     from audio2 import build_audio
     wav = os.path.join(out, "ep02_audio.wav")
     build_audio(wav, TL, DUR)
-    final = os.path.join(out, "ep02_boroda.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-i", wav, "-c:v", "copy", "-c:a", "aac",
+    final = os.path.join(out, name + ".mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", vid, "-ss", f"{a0:.3f}", "-i", wav,
+                    "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
     os.remove(vid)
     print("OK", final, DUR)

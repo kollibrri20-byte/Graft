@@ -8,3 +8,4 @@ out/plates/*.png
 out/ep02_prev_*
 out/plates_log*
 out/e2seg*
+out/ep02_*.mp4
