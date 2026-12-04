@@ -1,0 +1,5 @@
+out/*.wav
+out/video_only.mp4
+out/seg*
+out/preview_*
+__pycache__/
