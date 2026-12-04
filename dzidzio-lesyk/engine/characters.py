@@ -817,3 +817,164 @@ class Yulik(_Slim):
                 a = P['t'] * 5 + i * math.pi / 2
                 star(ctx, 70 * math.cos(a), -130 + 18 * math.sin(a), 13, 6, 5, a)
                 fill_ol(ctx, hexc('#ffd83a'), 2.5, alpha=P['stars'])
+
+
+# ---------------------------------------------------------------- Поліцейські
+class Cop(Toon):
+    """Патрульний у темно-синій формі з написом «ПОЛІЦІЯ».
+    variant='big'  — кремезний вусань із пузом; variant='small' — худий молодий."""
+    NAVY = hexc('#1d2740')
+    NAVY_L = hexc('#2c3a5c')
+    BOOTS = hexc('#141414')
+
+    def __init__(self, variant='big'):
+        self.big = variant == 'big'
+        if self.big:
+            self.LEG, self.TORSO, self.SH, self.HIP_W = 180, 172, 76, 30
+            self.UA, self.FA, self.HEAD_UP, self.HAND_R = 80, 76, 66, 18
+            self.SKIN = hexc('#e8a985')
+            self.HW, self.HH = 60, 66
+        else:
+            self.LEG, self.TORSO, self.SH, self.HIP_W = 225, 150, 46, 20
+            self.UA, self.FA, self.HEAD_UP, self.HAND_R = 80, 76, 74, 15
+            self.SKIN = hexc('#f2c6a2')
+            self.HW, self.HH = 46, 58
+        self.SEAT = 130
+        self.SH_DY = 12
+
+    def draw_leg(self, ctx, hip, knee, foot, side, sit):
+        pts = [hip, knee, foot]
+        limb(ctx, pts, 46 if self.big else 32, self.NAVY)
+        o = offset_line(pts, -side * (10 if self.big else 7))
+        ctx.move_to(*o[0])
+        for p in o[1:]:
+            ctx.line_to(*p)
+        stroke(ctx, hexc('#d8b23a'), 2, 0.8)
+        ell(ctx, foot[0] + side * 11, foot[1] - 12, 32 if self.big else 28, 15)
+        fill_ol(ctx, self.BOOTS, 4)
+
+    def torso_path(self, ctx):
+        w, b = (66, 96) if self.big else (40, 42)
+        s = self.SH
+        T = self.TORSO
+        ctx.move_to(-w, 6)
+        ctx.curve_to(-b, -40, -b, -T * 0.7, -s, -T + 18)
+        ctx.curve_to(-s * 0.8, -T - 4, s * 0.8, -T - 4, s, -T + 18)
+        ctx.curve_to(b, -T * 0.7, b, -40, w, 6)
+        ctx.curve_to(w * 0.5, 14, -w * 0.5, 14, -w, 6)
+        ctx.close_path()
+
+    def draw_torso(self, ctx, P):
+        T = self.TORSO
+        ctx.rectangle(-12, -T - 30, 24, 40)
+        fill_ol(ctx, self.SKIN, 3.5)
+        self.torso_path(ctx)
+        ctx.save()
+        ctx.clip_preserve()
+        ctx.set_source_rgb(*self.NAVY)
+        ctx.fill()
+        ell(ctx, 50, -T / 2, 50, T)
+        fill(ctx, (0, 0, 0), 0.18)
+        # комір, гудзики, кишені
+        for sd in (-1, 1):
+            ctx.move_to(0, -T + 26)
+            ctx.line_to(sd * 22, -T - 2)
+            ctx.line_to(sd * 30, -T + 14)
+            ctx.close_path()
+            fill_ol(ctx, self.NAVY_L, 2.5)
+        ctx.move_to(0, -T + 26)
+        ctx.line_to(0, 0)
+        stroke(ctx, self.NAVY_L, 3)
+        for k in range(4):
+            ell(ctx, 0, -T + 40 + k * 28, 3, 3)
+            fill(ctx, hexc('#c9a640'))
+        # жетон і напис
+        x0 = -30 if self.big else -20
+        ell(ctx, x0, -T + 58, 10, 12)
+        fill_ol(ctx, hexc('#e0b83c'), 2.5)
+        ctx.rectangle(4, -T + 50, 60 if self.big else 34, 16)
+        fill(ctx, (0.05, 0.05, 0.08))
+        from .toon import text_center
+        if P['face'] > 0:
+            text_center(ctx, "ПОЛІЦІЯ", 4 + (30 if self.big else 17), -T + 58,
+                        11 if self.big else 7, (1, 1, 1))
+        # ремінь із кобурою
+        ctx.rectangle(-120, -24, 240, 18)
+        fill(ctx, (0.08, 0.08, 0.08))
+        rrect(ctx, -10, -27, 20, 24, 3)
+        fill_ol(ctx, hexc('#b9bec6'), 2)
+        ctx.restore()
+        self.torso_path(ctx)
+        stroke(ctx, OL, 4.5)
+        hx = -(76 if self.big else 44)
+        rrect(ctx, hx - 12, -34, 24, 44, 5)
+        fill_ol(ctx, (0.1, 0.1, 0.1), 3)
+        # шеврони на плечах
+        for sd in (-1, 1):
+            ell(ctx, sd * (self.SH - 6), -T + 28, 11, 14)
+            fill_ol(ctx, hexc('#3a64c8'), 2.5)
+            ell(ctx, sd * (self.SH - 6), -T + 32, 6, 6)
+            fill(ctx, hexc('#f2cb3a'))
+
+    def draw_arm(self, ctx, s, e, h, side):
+        limb(ctx, [s, e, h], 34 if self.big else 26, self.NAVY)
+        dx, dy = h[0] - e[0], h[1] - e[1]
+        L = math.hypot(dx, dy) or 1
+        ctx.move_to(h[0] - dx / L * 14, h[1] - dy / L * 14)
+        ctx.line_to(h[0] - dx / L * 8, h[1] - dy / L * 8)
+        stroke(ctx, self.NAVY_L, 30 if self.big else 24, cap=0)
+
+    def draw_head(self, ctx, P):
+        fx, hw, hh = 6, self.HW, self.HH
+        skin = self.SKIN
+        for sd in (-1, 1):
+            ell(ctx, sd * hw, 4, 11, 16)
+            fill_ol(ctx, skin, 3.5)
+        ell(ctx, 0, 0, hw, hh)
+        fill_ol(ctx, skin, 4.5)
+        if self.big:
+            ell(ctx, 0, hh * 0.55, hw * 0.75, hh * 0.35)
+            fill(ctx, (0.5, 0.2, 0.15), 0.12)
+            for sd in (-1, 1):
+                ell(ctx, fx + sd * 34, 14, 11, 7)
+                fill(ctx, (0.9, 0.3, 0.3), 0.3)
+        mouth_y = 38 if self.big else 32
+        draw_mouth(ctx, fx, mouth_y, 34 if self.big else 26, P['mouth'], P['smile'])
+        if self.big:  # пишні вуса
+            for sd in (-1, 1):
+                ctx.move_to(fx, 22)
+                ctx.curve_to(fx + sd * 18, 14, fx + sd * 44, 20, fx + sd * 50, 40)
+                ctx.curve_to(fx + sd * 34, 32, fx + sd * 16, 32, fx, 30)
+                ctx.close_path()
+                fill_ol(ctx, hexc('#3a2a22'), 3)
+        ell(ctx, fx + 3, 8, 13 if self.big else 9, 11 if self.big else 9)
+        fill_ol(ctx, shade(skin, 0.9), 3.5)
+        ex = 24 if self.big else 18
+        for sd in (-1, 1):
+            draw_eye(ctx, fx + sd * ex, -14, 9, 10, P['eye_open'], P['look'], sd, skin,
+                     P['cross'], 4.8)
+            draw_brow(ctx, fx + sd * ex, -32, 26, P['brow_angle'], P['brow_raise'],
+                      8 if self.big else 6, sd, hexc('#3a2a22'))
+        # кашкет
+        top = -hh + 6
+        ctx.move_to(-hw - 4, top + 26)
+        ctx.curve_to(-hw - 6, top - 10, -hw * 0.6, top - 34, 0, top - 36)
+        ctx.curve_to(hw * 0.6, top - 34, hw + 6, top - 10, hw + 4, top + 26)
+        ctx.close_path()
+        fill_ol(ctx, self.NAVY, 4)
+        ctx.rectangle(-hw - 4, top + 14, 2 * hw + 8, 14)
+        fill_ol(ctx, (0.06, 0.06, 0.08), 3)
+        ctx.move_to(-hw * 0.2, top + 28)
+        ctx.curve_to(hw * 0.4, top + 40, hw + 20, top + 42, hw + 34, top + 30)
+        ctx.curve_to(hw + 10, top + 26, hw * 0.3, top + 24, -hw * 0.2, top + 28)
+        ctx.close_path()
+        fill_ol(ctx, (0.06, 0.06, 0.08), 3)
+        ell(ctx, fx, top - 8, 12, 13)
+        fill_ol(ctx, hexc('#e0b83c'), 2.5)
+        ell(ctx, fx, top - 8, 6, 6)
+        fill(ctx, hexc('#2f5fc4'))
+        if P['stars'] > 0:
+            for i in range(4):
+                a = P['t'] * 5 + i * math.pi / 2
+                star(ctx, 70 * math.cos(a), -100 + 18 * math.sin(a), 13, 6, 5, a)
+                fill_ol(ctx, hexc('#ffd83a'), 2.5, alpha=P['stars'])
