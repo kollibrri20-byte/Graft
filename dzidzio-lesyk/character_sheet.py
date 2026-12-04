@@ -5,9 +5,9 @@ from engine.toon import text_center, hexc, ell, fill
 from engine import world as Wd
 s = cairo.ImageSurface(cairo.FORMAT_RGB24, 1920, 1080); c = cairo.Context(s)
 Wd.draw_sky(c, 0); Wd.draw_far(c, 0); Wd.draw_ground(c); Wd.draw_fence(c)
-for i, (cls, x, name, emo, hR) in enumerate([(Dzidzio, 190, "ДЗІДЗЬО", "proud", (-24,118)),
-        (Lesyk, 490, "ЛЕСИК", "annoyed", (-60,72)), (Yulik, 780, "ЮЛІК", "smug", (60,-60)),
-        (Bodya, 1070, "БОДЯ ПАВУК", "deadpan", (-24,118)),
+for i, (cls, x, name, emo, hR) in enumerate([(Dzidzio, 190, "СТЕФКО", "proud", (-24,118)),
+        (Lesyk, 490, "РОМЦЬО", "annoyed", (-60,72)), (Yulik, 780, "ВЛАДІК", "smug", (60,-60)),
+        (Bodya, 1070, "ГРИЦЬ ПАВУК", "deadpan", (-24,118)),
         (lambda: Cop('big'), 1390, "СЕРЖАНТ", "angry", (-24,118)),
         (lambda: Cop('small'), 1660, "СТАЖЕР", "neutral", (12,140))]):
     P = dict(DEFAULT_POSE, **EMOTIONS[emo]); P.update(x=x, y=980, t=1.0, hand_R=hR,

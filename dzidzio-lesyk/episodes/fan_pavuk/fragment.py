@@ -136,7 +136,7 @@ def pose(who, t):
     P.update(emo_blend(who, t))
     tk = 1.0 if speaking(who, t) else 0.0
     ch, x, face = CAST[who]
-    if who == "D":  # Дзідзьо в центрі повертається до того, хто говорить / до кого говорить
+    if who == "D":  # Стефко в центрі повертається до того, хто говорить / до кого говорить
         prev = [w for w, a, b in turns if a <= t and w != "D"]
         face = 1 if prev and prev[-1] == "Y" else -1
     R, L_, Pt = TRK[who]

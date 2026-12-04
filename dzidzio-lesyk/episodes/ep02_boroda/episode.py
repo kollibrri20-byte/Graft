@@ -30,7 +30,7 @@ FPS = 25
 PLATES = os.path.join(ROOT, "out", "plates")
 MARKS = json.load(open(os.path.join(PLATES, "marks.json")))
 CAST = {"D": Dzidzio(), "L": Lesyk(), "Y": Yulik(), "B": Bodya(), "S": Cop("big"), "T": Cop("small")}
-NAMES = {"D": "Дзідзьо", "L": "Лесик", "Y": "Юлік", "B": "Бодя", "S": "Сержант", "T": "Стажер",
+NAMES = {"D": "Стефко", "L": "Ромцьо", "Y": "Владік", "B": "Гриць", "S": "Сержант", "T": "Стажер",
          "R": "Донат"}
 COLS = {"D": hexc('#ffa040'), "L": hexc('#62b8ff'), "Y": hexc('#7ee0ff'), "B": hexc('#b6e35a'),
         "S": hexc('#ffd24a'), "T": hexc('#ffe9a0'), "R": hexc('#ff6b9a')}
@@ -54,7 +54,7 @@ STAND = {"D": "D", "L": "L", "Y": "Y", "B": "B_ham"}
 OPEN_FX = ["ringlight", "clipper"]
 B(None, dur=1.6, cam=("med_d", 2.0, "D"), mood="sunset", who=dict(CLEAR, Y="Y_near"), ui=True, counter=99998,
   fx=OPEN_FX, emo={"D": "shocked", "Y": "neutral"}, sfx=[("clipper", 0)], hand={"Y": ((60, -10), None)})
-B("D", "Юлік… Якщо зараз хоч одна людина зайде — я тебе закопаю під тим дубом.",
+B("D", "Владік… Якщо зараз хоч одна людина зайде — я тебе закопаю під тим дубом.",
   cam=("med_d", 2.2, "D"), emo={"D": "shocked"}, fx=OPEN_FX, hand={"Y": ((60, -10), None)})
 B("Y", "Брате. То не я. То народ.", cam=("med_y", 1.7, "Y"), emo={"Y": "smug"}, fx=OPEN_FX,
   hand={"Y": ((60, -10), None)})
@@ -69,9 +69,9 @@ B(None, dur=2.4, title="6 ГОДИН ТОМУ", sfx=[("scratch", 0), ("boom", 0.
 # ---- АКТ 1 · СТРІМ
 B(None, dur=1.8, cam=("wide", 1.0, None), mood="day", who=CLEAR, ui=False, counter=0,
   music="polka", fx=["coins"], emo={"D": "neutral"})
-B("D", "Тридцять сім гривень… і ґудзик. Лесику, то твій ґудзик?", cam=("med_d", 1.6, "D"),
+B("D", "Тридцять сім гривень… і ґудзик. Ромцю, то твій ґудзик?", cam=("med_d", 1.6, "D"),
   fx=["coins"], emo={"D": "deadpan"}, hand={"D": ((-40, 70), (-40, 75))})
-B("L", "То наш гонорар, Дзідзю. Нам за концерт у Кривому Розі заплатили ґудзиком.",
+B("L", "То наш гонорар, Стефку. Нам за концерт у Кривому Розі заплатили ґудзиком.",
   cam=("med_l", 1.6, "L"), emo={"L": "annoyed"}, hand={"L": ((60, 20), None)})
 B("D", "Бо ти не в ту ноту заспівав.", cam=("med_d", 1.6, "D"), emo={"D": "smug"}, fx=["coins"])
 B("L", "Бо ти на сцену заїхав на тракторі! І завалив сцену! І звукача!", cam=("med_l", 1.8, "L"),
@@ -82,12 +82,12 @@ B("Y", "Пацани. Є рішення. Стрім.", cam=("med_y", 1.7, "Y"), 
 B("D", "Шо — стрім?", cam=("med_d", 1.6, "D"), emo={"D": "neutral"})
 B("Y", "Челендж. Наживо. Людям зараз не треба пісні. Людям треба, щоб хтось страждав. У прямому ефірі.",
   cam=("wide", 1.25, "Y"), emo={"Y": "smug"}, hand={"Y": ((-30, 40), None)}, fx=["phone_y"])
-B("L", "То Дзідзьо ідеальний. Він страждає наживо з дев'яносто третього року.",
+B("L", "То Стефко ідеальний. Він страждає наживо з дев'яносто третього року.",
   cam=("med_l", 1.7, "L"), emo={"L": "smug"}, hand={"L": ((120, -15), None)}, point={"L": 1})
-B("Y", "Умова така: набираємо сто тисяч глядачів — Дзідзьо голить бороду. В ефірі.",
+B("Y", "Умова така: набираємо сто тисяч глядачів — Стефко голить бороду. В ефірі.",
   cam=("med_y", 1.8, "Y"), emo={"Y": "smug"}, fx=["phone_y"])
 B("D", "Сто тисяч?! На наш стрім? Минулого разу нас дивилося сорок дві людини, і тридцять із них — "
-       "то була мама Лесика з різних телефонів.", cam=("med_d", 1.6, "D"), emo={"D": "excited"},
+       "то була мама Ромця з різних телефонів.", cam=("med_d", 1.6, "D"), emo={"D": "excited"},
   hand={"D": ((110, -40), (110, -40))}, sfx=[("laugh", 0.1)])
 B("L", "Вона за нас переживала!", cam=("med_l", 2.0, "L"), emo={"L": "hurt"})
 B("D", "Добре. Сто тисяч — голю. Нуль ризику. Вона зі мною двадцять років. Вона пережила три кризи, "
@@ -97,22 +97,22 @@ B("Y", "І донати. Хто донатить — той дає завдан�
 B("D", "Які ще завдання?", cam=("med_d", 1.7, "D"), emo={"D": "annoyed"})
 B(None, dur=1.2, cam=("wide", 1.1, None), ui=True, counter=12, sfx=[("ding", 0.0)],
   fx=["ringlight", "phone_y"], golive=True)
-B("R", "Донат. П'ятдесят гривень. Від Бабця_Стефа. «Хай Лесик скаже, що любить Дзідзя».",
-  cam=("wide", 1.15, None), don=("50", "Бабця_Стефа", "Хай Лесик скаже, що любить Дзідзя"),
+B("R", "Донат. П'ятдесят гривень. Від Бабця_Ганя. «Хай Ромцьо скаже, що любить Стефка».",
+  cam=("wide", 1.15, None), don=("50", "Бабця_Ганя", "Хай Ромцьо скаже, що любить Стефка"),
   emo={"L": "shocked"}, fx=["ringlight"])
 B("L", "…Я цього казати не буду.", cam=("med_l", 2.0, "L"), emo={"L": "deadpan"},
   hand={"L": ((-60, 72), (-56, 84))})
 B("R", "Донат. П'ятдесят гривень. «Хай скаже з почуттям».", cam=("med_l", 2.0, "L"),
-  don=("50", "Бабця_Стефа", "Хай скаже з почуттям"), emo={"L": "angry"},
+  don=("50", "Бабця_Ганя", "Хай скаже з почуттям"), emo={"L": "angry"},
   hand={"L": ((-60, 72), (-56, 84))})
 B("L", "Я… тебе… люблю… довбойобе.", cam=("med_l", 2.4, "L"), emo={"L": "angry"},
   hand={"L": ((-60, 72), (-56, 84))}, slow=1.6,
-  chat=[("Оля_Тернопіль", "ХАХАХАХ"), ("vasyl228", "ми це скрінимо"), ("мама_Лесика", "синку, молодець")],
+  chat=[("Оля_Тернопіль", "ХАХАХАХ"), ("vasyl228", "ми це скрінимо"), ("мама_Ромця", "синку, молодець")],
   counter=312)
 B("D", "Бачиш? Триста дванадцять. До ста тисяч — як до Польщі пішки.", cam=("med_d", 1.7, "D"),
   emo={"D": "smug"}, hand={"D": ((-24, 118), (-24, 118))})
 
-# ---- АКТ 2 · БОДЯ ПАВУК
+# ---- АКТ 2 · ГРИЦЬ ПАВУК
 B(None, dur=1.6, cam=("wide", 1.0, None), sfx=[("crack", 0.2), ("crack", 0.9)], music=None,
   emo={"D": "shocked", "L": "shocked", "Y": "shocked"}, look={"D": (-0.8, -0.3), "L": (-0.8, -0.3), "Y": (0.9, -0.3)})
 B(None, dur=2.6, cam=("oak_up", 1.0, None), who=dict(CLEAR, B="B_ham"), pan_up=True, sfx=[("tension", 0)],
@@ -123,15 +123,15 @@ B(None, dur=1.4, cam=("wide", 1.05, None), who=dict(STAND, L="D"), lesyk_jump=Tr
   sfx=[("scream", 0.0)], emo={"D": "shocked", "L": "shocked", "Y": "shocked"}, music="polka")
 B("D", "Ти хто такий?!", cam=("med_d", 1.5, "D"), who=dict(STAND, L="D"), lesyk_jump=True,
   emo={"D": "angry", "L": "shocked"}, look={"D": (-0.8, -0.6)})
-B("B", "Бодя. Кажуть — Бодя Павук. Бо я тут сітки плету. І живу. Третій рік. Без світла, без жінки, без податкової.",
+B("B", "Гриць. Кажуть — Гриць Павук. Бо я тут сітки плету. І живу. Третій рік. Без світла, без жінки, без податкової.",
   cam=("oak", 1.5, "B"), who=STAND, emo={"B": "neutral"}, fx=["helmet"])
-B("L", "Він живе на дереві, Дзідзю. Як павук. Пішли звідси, поки він нас у кокон не закрутив.",
+B("L", "Він живе на дереві, Стефку. Як павук. Пішли звідси, поки він нас у кокон не закрутив.",
   cam=("med_d", 1.5, "D"), who=dict(STAND, L="D"), lesyk_jump=True, emo={"L": "hurt", "D": "deadpan"})
 B("D", "Злізь із мене.", cam=("med_d", 1.9, "D"), who=dict(STAND, L="D"), lesyk_jump=True,
   emo={"D": "deadpan", "L": "hurt"})
 B("L", "Не злізу.", cam=("med_d", 1.9, "D"), who=dict(STAND, L="D"), lesyk_jump=True,
   emo={"D": "deadpan", "L": "angry"})
-B("Y", "Стоп. Брате… Ти — той Бодя Павук? «Виживання за нуль гривень»?", cam=("med_y", 1.8, "Y"),
+B("Y", "Стоп. Брате… Ти — той Гриць Павук? «Виживання за нуль гривень»?", cam=("med_y", 1.8, "Y"),
   who=STAND, emo={"Y": "shocked"}, fx=["phone_y"], look={"Y": (0.6, -0.6)})
 B("B", "Ну.", cam=("oak", 1.6, "B"), who=STAND, emo={"B": "deadpan"}, fx=["helmet"])
 B("Y", "У нього два мільйони підписників.", cam=("med_y", 2.1, "Y"), who=STAND,
@@ -140,11 +140,11 @@ B("D", "У НЬОГО?!", cam=("med_d", 2.3, "D"), who=STAND, emo={"D": "shocked
   sfx=[("thud", 0.0)])
 B("B", "Я гречку в шоломі варю. Людям заходить.", cam=("oak", 1.6, "B"), who=STAND,
   emo={"B": "neutral"}, fx=["helmet"], counter=8400, sfx=[("spin", 0.3)],
-  chat=[("Діма_Львів", "ЦЕ Ж БОДЯ"), ("kozak_ua", "БОДЯ В КОЛАБІ??"), ("Тарас", "лайк якщо з Бодею")])
-B("Y", "Він у кадрі — і пішли люди. Бодя. Колаба?", cam=("med_y", 1.7, "Y"), who=STAND,
+  chat=[("Діма_Львів", "ЦЕ Ж ГРИЦЬ"), ("kozak_ua", "ГРИЦЬ В КОЛАБІ??"), ("Тарас", "лайк якщо з Грицем")])
+B("Y", "Він у кадрі — і пішли люди. Гриць. Колаба?", cam=("med_y", 1.7, "Y"), who=STAND,
   emo={"Y": "excited"}, fx=["phone_y"])
 B("B", "Колабу хочу. Пиво є?", cam=("oak", 1.6, "B"), who=STAND, emo={"B": "smug"}, fx=["helmet"])
-B("D", "Юлік. Прибери його з кадру.", cam=("med_d", 2.0, "D"), who=STAND, emo={"D": "smug"},
+B("D", "Владік. Прибери його з кадру.", cam=("med_d", 2.0, "D"), who=STAND, emo={"D": "smug"},
   whisper=True)
 B("Y", "Нє. Він — контент.", cam=("med_y", 2.0, "Y"), who=STAND, emo={"Y": "smug"}, counter=15000,
   fx=["phone_y"])
@@ -156,10 +156,10 @@ B("D", "Дорогі глядачі. Зараз я дві години розп�
   cam=("med_d", 1.6, "D"), who=STAND, look={"D": (0, 0)}, emo={"D": "deadpan"}, counter=23000,
   chat=[("Іра", "ГОЛИ"), ("Богдан", "ГОЛИ!!!"), ("anon", "ГОЛИИИИИ"), ("Сашко", "податки на бороду")],
   fx=["ringlight"])
-B("L", "Не працює, Дзідзю! Людям ще цікавіше!", cam=("med_l", 1.7, "L"), who=STAND,
+B("L", "Не працює, Стефку! Людям ще цікавіше!", cam=("med_l", 1.7, "L"), who=STAND,
   emo={"L": "excited"})
-B("R", "Донат. Сто гривень. «Хай Бодя навчить Дзідзя ловити рибу руками».", cam=("wide", 1.1, None),
-  who=STAND, don=("100", "рибак_Петро", "Хай Бодя навчить Дзідзя ловити рибу руками"),
+B("R", "Донат. Сто гривень. «Хай Гриць навчить Стефка ловити рибу руками».", cam=("wide", 1.1, None),
+  who=STAND, don=("100", "рибак_Петро", "Хай Гриць навчить Стефка ловити рибу руками"),
   emo={"D": "shocked"})
 B(None, dur=1.2, cam=("creek", 1.0, None), who={"D": "creek_d", "B": "creek_b"}, sfx=[("splash", 0.2)],
   fx=["water"], emo={"D": "annoyed", "B": "neutral"})
@@ -174,12 +174,12 @@ B("D", "Ой бля-а-а-а! Він мене за ніс! Він мене за 
   hand={"D": ((50, -100), (50, -100))}, flail="D")
 B("B", "Не кричи. Він теж нервує.", cam=("creek", 1.3, "B"), who={"D": "creek_d", "B": "creek_b"},
   fx=["water", "crayfish"], emo={"B": "neutral"}, flail="D")
-B("L", "Знімай, Юлік! Знімай!", cam=("wide", 1.0, None), who={"L": "L", "Y": "Y"},
+B("L", "Знімай, Владік! Знімай!", cam=("wide", 1.0, None), who={"L": "L", "Y": "Y"},
   emo={"L": "excited"}, lesyk_laugh=True, counter=41000,
-  chat=[("Оксана", "РАК ГЕНІЙ"), ("vasyl228", "у рака більше підписників ніж у Дзідзя")], fx=["phone_y"])
+  chat=[("Оксана", "РАК ГЕНІЙ"), ("vasyl228", "у рака більше підписників ніж у Стефка")], fx=["phone_y"])
 B(None, dur=0.8, cam=("bus", 1.0, None), who={"D": "bus_d", "L": "bus_l"}, sfx=[("whoosh", 0)],
   emo={"D": "deadpan", "L": "neutral"}, rednose=True)
-B("D", "Лесику. Ми друзі тридцять років. Вимкни роутер.", cam=("bus", 1.4, "D"),
+B("D", "Ромцю. Ми друзі тридцять років. Вимкни роутер.", cam=("bus", 1.4, "D"),
   who={"D": "bus_d", "L": "bus_l"}, emo={"D": "deadpan"}, rednose=True, whisper=True,
   hand={"D": ((40, -30), None)})
 B("L", "Який роутер, ми в лісі!", cam=("bus", 1.4, "L"), who={"D": "bus_d", "L": "bus_l"},
@@ -196,8 +196,8 @@ B(None, dur=1.6, cam=("oak", 1.0, None), who={"L": "L", "Y": "Y", "B": "B_ham"},
   sfx=[("crack", 0.0), ("fall", 0.1), ("boing", 0.6)], emo={"L": "shocked", "Y": "shocked"}, shake=10)
 B("D", "…Нікому ні слова.", cam=("oak", 2.0, "cocoon"), who={"B": "B_ham"}, cocoon=True,
   emo={"D": "deadpan"}, counter=67000,
-  chat=[("Тарас", "ДЗІДЗЬО-ПАВУК"), ("Іра", "упіймали муху"), ("мама_Лесика", "синку, допоможи йому")])
-B("L", "Ну шо, Дзідзю. Хто тепер павук?", cam=("oak", 1.35, "L"), who={"L": "L", "Y": "Y", "B": "B_ham"},
+  chat=[("Тарас", "СТЕФКО-ПАВУК"), ("Іра", "упіймали муху"), ("мама_Ромця", "синку, допоможи йому")])
+B("L", "Ну шо, Стефку. Хто тепер павук?", cam=("oak", 1.35, "L"), who={"L": "L", "Y": "Y", "B": "B_ham"},
   cocoon=True, emo={"L": "smug"}, look={"L": (0.5, -0.7)})
 B("B", "Не крутись, брат. Сітка від цього тільки міцніша. Як у житті.", cam=("oak", 1.6, "B"),
   who={"B": "B_ham"}, cocoon=True, emo={"B": "neutral"}, fx=["helmet"])
@@ -215,7 +215,7 @@ B("S", "Громадянине. Вас утримують силою?", cam=("oa
   who={"S": "D", "B": "B_ham"}, cocoon=True, emo={"S": "neutral"}, look={"S": (0.4, -0.8)})
 B("D", "ТАК! Арештуйте їх! Особливо оцього, з телефоном! І вимкніть інтернет! Це наказ!",
   cam=("oak", 2.0, "cocoon"), police=True, who={"B": "B_ham"}, cocoon=True, emo={"D": "angry"}, shake=3)
-B("T", "Пане сержанте… це ж Бодя Павук. Наживо.", cam=("police", 1.5, "T"), police=True,
+B("T", "Пане сержанте… це ж Гриць Павук. Наживо.", cam=("police", 1.5, "T"), police=True,
   who={"S": "cop1", "T": "cop2", "Y": "Y"}, emo={"T": "shocked"}, whisper=True, fx=["phone_t"])
 B("S", "…Той самий? Що гречку в шоломі?", cam=("police", 1.6, "S"), police=True,
   who={"S": "cop1", "T": "cop2"}, emo={"S": "shocked"}, music="soft")
@@ -243,7 +243,7 @@ B("S", "Почекайте, громадянине. У нас тут конте�
 FIN = {"D": "stump", "L": "L", "Y": "Y_near", "B": "B_ground"}
 B(None, dur=2.0, cam=("wide", 1.05, None), mood="sunset", police=True, who=dict(FIN, S="cop1", T="cop2"),
   music="tension", counter=99998, fx=["ringlight", "clipper", "netbits"], emo={"D": "shocked"})
-B("D", "Юлік… Якщо зараз хоч одна людина зайде — я тебе закопаю під тим дубом.", cam=("med_d", 2.2, "D"),
+B("D", "Владік… Якщо зараз хоч одна людина зайде — я тебе закопаю під тим дубом.", cam=("med_d", 2.2, "D"),
   mood="sunset", who=FIN, emo={"D": "shocked"}, fx=["ringlight", "clipper", "netbits"],
   hand={"Y": ((60, -10), None)})
 B("Y", "Брате. То не я. То народ.", cam=("med_y", 1.7, "Y"), mood="sunset", who=FIN, emo={"Y": "smug"},
@@ -257,7 +257,7 @@ B("D", "Людоньки… хто б ти не був… НЕ ЗАХОДЬ.", c
 B(None, dur=2.6, cam=("med_d", 2.6, "D"), mood="sunset", who=FIN, music=None, sfx=[("crickets", 0)],
   fx=["ringlight", "clipper", "netbits"], emo={"D": "smug"}, look={"D": (0, 0)}, hand={"Y": ((60, -10), None)})
 B(None, dur=1.6, cam=("med_d", 1.6, "D"), mood="sunset", who=FIN, counter=100000, sfx=[("ding", 0)],
-  chat=[("мама_Дзідзя", "Синочку, я тільки подивитись <3")], mamajoin=True,
+  chat=[("мама_Стефка", "Синочку, я тільки подивитись <3")], mamajoin=True,
   fx=["ringlight", "clipper", "netbits"], emo={"D": "shocked"})
 B("D", "МАМО?!", cam=("med_d", 2.4, "D"), mood="sunset", who=FIN, emo={"D": "shocked"}, shake=6,
   fx=["ringlight", "clipper", "netbits"])
@@ -288,8 +288,8 @@ B("B", "Брат. Тепер ти теж павук. Ласкаво просим
   hand={"B": ((70, -20), None)}, fx=["helmet"])
 B(None, dur=4.0, endtitle=True, music="final", sfx=[("sting", 0)])
 B(None, dur=1.2, black=True, music=None, sfx=[("ding", 0.6)])
-B("R", "Донат. Тисяча гривень. Від мама_Лесика. «Синку, а шо таке довбойоб?»", black=True,
-  don=("1000", "мама_Лесика", "Синку, а шо таке довбойоб?"))
+B("R", "Донат. Тисяча гривень. Від мама_Ромця. «Синку, а шо таке довбойоб?»", black=True,
+  don=("1000", "мама_Ромця", "Синку, а шо таке довбойоб?"))
 B(None, dur=2.2, cam=("med_l", 2.6, "L"), mood="sunset", who=FIN, emo={"L": "deadpan"},
   look={"L": (0, 0)}, beard=0.0)
 B(None, dur=0.8, black=True)
@@ -566,7 +566,7 @@ def head_world(k, P):
 
 
 def draw_cocoon(ctx, cx, cy, s, t, P):
-    """Дзідзьо, замотаний у сітку, вниз головою. (cx, cy) — точка підвісу."""
+    """Стефко, замотаний у сітку, вниз головою. (cx, cy) — точка підвісу."""
     sw = 0.08 * math.sin(t * 1.6)
     ctx.save()
     ctx.translate(cx, cy)
@@ -630,8 +630,8 @@ CHAT_LOG = []
 for e in TL:
     for i, (u, m) in enumerate(e.get("chat") or []):
         CHAT_LOG.append((e["t0"] + 0.4 + i * 0.55, u, m))
-FLOOD_WORDS = ["АХАХАХ", "ЛЕГЕНДА", "ТАТУ ТОП", "Лесик плаче", "КЛАСИКА", "100к!!!", "ГОЛЕНИЙ",
-               "ДОВБОЙОБ ХАХА", "мама рулить", "сержант топ", "БОДЯ ПРЕЗИДЕНТ", "контент року"]
+FLOOD_WORDS = ["АХАХАХ", "ЛЕГЕНДА", "ТАТУ ТОП", "Ромцьо плаче", "КЛАСИКА", "100к!!!", "ГОЛЕНИЙ",
+               "ДОВБОЙОБ ХАХА", "мама рулить", "сержант топ", "ГРИЦЬ ПРЕЗИДЕНТ", "контент року"]
 USERCOLS = [hexc(c) for c in ('#ff7a7a', '#7ad0ff', '#ffd36a', '#9cf07a', '#d49cff', '#ffa86a')]
 
 
@@ -715,7 +715,7 @@ def draw_donation(ctx, e, t):
     ctx.fill()
     star(ctx, -370, -10, 34, 15, 5, t)
     fill(ctx, (1, 0.85, 0.2), a)
-    text_center(ctx, f"{d[1]} задонатив {d[0]} ₴", 20, -30, 34, (1, 1, 0.7), alpha=a)
+    text_center(ctx, f"{d[0]} ₴ від {d[1]}", 20, -30, 34, (1, 1, 0.7), alpha=a)
     text_center(ctx, f"«{d[2]}»", 20, 22, 28, (1, 1, 1), alpha=a)
     ctx.restore()
 
@@ -916,7 +916,7 @@ def draw_actors(ctx, e, t, cam):
         draw_dish2d(ctx, 760, lerp(250, 150, p), 1.3)
     if e.get("mamajoin"):
         a = clamp((t - e["t0"]) / 0.3)
-        text_center(ctx, "мама_Дзідзя приєдналася", 960, 300, 44, (1, 0.8, 0.9), ol=OL, olw=8, alpha=a)
+        text_center(ctx, "мама_Стефка приєдналася", 960, 300, 44, (1, 0.8, 0.9), ol=OL, olw=8, alpha=a)
 
 
 def draw_selfies(ctx, e, t):
@@ -978,7 +978,7 @@ def draw_endtitle(ctx, p):
     ctx.save()
     ctx.translate(960, 420)
     ctx.scale(max(s, 1e-3), max(s, 1e-3))
-    text_center(ctx, "ДЗІДЗЬО І ЛЕСИК", 0, 0, 110, (1, 1, 1), ol=hexc('#7a1a10'), olw=20)
+    text_center(ctx, "СТЕФКО І РОМЦЬО", 0, 0, 110, (1, 1, 1), ol=hexc('#7a1a10'), olw=20)
     ctx.restore()
     s2 = ease_out_back(clamp((p - 0.4) / 0.5))
     ctx.save()

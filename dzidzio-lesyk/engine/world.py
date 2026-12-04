@@ -410,7 +410,7 @@ def draw_placard(ctx, bx, by, flip=0.0, ang=0.0):
         ctx.save()
         ctx.rotate(-0.04)
         text_center(ctx, "ШАВУРМА", -4, -26, 64, hexc('#c4262d'), ol=hexc('#6a1014'), olw=3)
-        text_center(ctx, "у Дзідзя", 0, 38, 36, hexc('#2a1a12'))
+        text_center(ctx, "у Стефка", 0, 38, 36, hexc('#2a1a12'))
         for dx in (-90, 40, 112):
             ctx.move_to(dx, 6)
             ctx.line_to(dx + 1, 20)

@@ -130,7 +130,7 @@ def build(police=False):
     put(bpy.context.object, mat("dirt", srgb('#a8865a')))
     bpy.context.object.scale = (1.3, 0.8, 1)
 
-    # дуб Боді
+    # дуб Гриця
     tree(-3.2, 4.2, 1.0, oak=True)
     bark = mat("bark", srgb('#5a4430'))
     cyl(0.16, 2.6, (-2.0, 4.0, 3.0), bark, 8, 0.1, rot=(0, math.radians(75), math.radians(-8)))
