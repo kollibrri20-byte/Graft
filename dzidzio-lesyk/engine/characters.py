@@ -978,3 +978,136 @@ class Cop(Toon):
                 a = P['t'] * 5 + i * math.pi / 2
                 star(ctx, 70 * math.cos(a), -100 + 18 * math.sin(a), 13, 6, 5, a)
                 fill_ol(ctx, hexc('#ffd83a'), 2.5, alpha=P['stars'])
+
+
+# ---------------------------------------------------------------- Бодя Павук
+class Bodya(Toon):
+    """Бодя Павук: засмаглий, жилавий, вуса підковою + щетина, кепка козирком назад,
+    чорна майка, волохаті груди, сірі треники, шльопанці зі шкарпетками."""
+    LEG, SEAT, HIP_W, TORSO, SH, SH_DY = 200, 130, 26, 165, 66, 14
+    UA, FA, HEAD_UP, HAND_R = 82, 78, 70, 17
+    SKIN = hexc('#d99a6c')
+    SKIN_D = hexc('#b97a50')
+    HAIR = hexc('#2b211b')
+    TANK = hexc('#1b1b1e')
+    PANTS = hexc('#7b7f88')
+    CAP = hexc('#1f2a44')
+
+    def draw_leg(self, ctx, hip, knee, foot, side, sit):
+        limb(ctx, [hip, knee, foot], 40, self.PANTS)
+        ell(ctx, foot[0] + side * 4, foot[1] - 22, 14, 10)
+        fill_ol(ctx, (0.95, 0.95, 0.95), 3)  # шкарпетка
+        ell(ctx, foot[0] + side * 10, foot[1] - 7, 32, 9)
+        fill_ol(ctx, hexc('#2a6fd1'), 3.5)  # шльопанець
+        ctx.move_to(foot[0] + side * 2 - 12, foot[1] - 14)
+        ctx.line_to(foot[0] + side * 2 + 12, foot[1] - 14)
+        stroke(ctx, hexc('#2a6fd1'), 7)
+
+    def torso_path(self, ctx):
+        ctx.move_to(-48, 6)
+        ctx.curve_to(-56, -40, -60, -110, -66, -140)
+        ctx.curve_to(-58, -168, 58, -168, 66, -140)
+        ctx.curve_to(60, -110, 56, -40, 48, 6)
+        ctx.curve_to(20, 14, -20, 14, -48, 6)
+        ctx.close_path()
+
+    def draw_torso(self, ctx, P):
+        ctx.rectangle(-16, -190, 32, 40)
+        fill_ol(ctx, self.SKIN, 3.5)
+        self.torso_path(ctx)
+        fill_ol(ctx, self.SKIN, 4.5)
+        # майка
+        ctx.move_to(-46, 6)
+        ctx.curve_to(-52, -50, -50, -100, -44, -128)
+        ctx.line_to(-36, -160)
+        ctx.line_to(-26, -160)
+        ctx.curve_to(-24, -128, 24, -128, 26, -160)
+        ctx.line_to(36, -160)
+        ctx.line_to(44, -128)
+        ctx.curve_to(50, -100, 52, -50, 46, 6)
+        ctx.curve_to(20, 14, -20, 14, -46, 6)
+        ctx.close_path()
+        fill_ol(ctx, self.TANK, 3.5)
+        # волохаті груди
+        for k in range(14):
+            x = -22 + (k * 37) % 44
+            y = -150 + (k * 13) % 22
+            ctx.move_to(x, y)
+            ctx.curve_to(x + 3, y - 4, x + 5, y - 2, x + 6, y - 6)
+            stroke(ctx, self.HAIR, 2)
+        # ланцюжок
+        ctx.move_to(-20, -158)
+        ctx.curve_to(-14, -130, 14, -130, 20, -158)
+        stroke(ctx, hexc('#e0b83c'), 3)
+        ctx.move_to(0, -60)
+        ctx.curve_to(10, -40, 30, -30, 40, -10)
+        stroke(ctx, (1, 1, 1), 3, 0.1)
+
+    def draw_arm(self, ctx, s, e, h, side):
+        limb(ctx, [s, e, h], 28, self.SKIN)
+        for k in range(5):  # волосся на руках
+            t = 0.2 + k * 0.15
+            x, y = e[0] + (h[0] - e[0]) * t, e[1] + (h[1] - e[1]) * t
+            ctx.move_to(x - 4, y)
+            ctx.line_to(x + 2, y - 3)
+            stroke(ctx, self.HAIR, 1.8, 0.7)
+
+    def draw_head(self, ctx, P):
+        fx = 7
+        skin = self.SKIN
+        for sd in (-1, 1):
+            ell(ctx, sd * 56, 6, 12, 17)
+            fill_ol(ctx, skin, 3.5)
+        smooth(ctx, [(0, -66), (40, -58), (56, -24), (54, 18), (42, 50), (20, 68), (0, 72),
+                     (-20, 68), (-42, 50), (-54, 18), (-56, -24), (-40, -58)])
+        fill_ol(ctx, skin, 4.5)
+        # щетина
+        ctx.save()
+        smooth(ctx, [(0, -66), (40, -58), (56, -24), (54, 18), (42, 50), (20, 68), (0, 72),
+                     (-20, 68), (-42, 50), (-54, 18), (-56, -24), (-40, -58)])
+        ctx.clip()
+        ctx.rectangle(-60, 18, 120, 70)
+        fill(ctx, self.HAIR, 0.35)
+        ctx.restore()
+        draw_mouth(ctx, fx, 42, 32, P['mouth'], P['smile'])
+        # вуса підковою
+        for sd in (-1, 1):
+            ctx.move_to(fx, 28)
+            ctx.curve_to(fx + sd * 16, 22, fx + sd * 26, 26, fx + sd * 26, 40)
+            ctx.line_to(fx + sd * 24, 62)
+            ctx.line_to(fx + sd * 17, 60)
+            ctx.line_to(fx + sd * 17, 40)
+            ctx.curve_to(fx + sd * 12, 34, fx + sd * 4, 34, fx, 34)
+            ctx.close_path()
+            fill_ol(ctx, self.HAIR, 2.5)
+        ell(ctx, fx + 3, 10, 12, 13)
+        fill_ol(ctx, self.SKIN_D, 3.5)
+        ex = 22
+        for sd in (-1, 1):
+            draw_eye(ctx, fx + sd * ex, -12, 9, 9, P['eye_open'] * 0.85, P['look'], sd, skin,
+                     P['cross'], 4.6)
+            draw_brow(ctx, fx + sd * ex, -30, 28, P['brow_angle'] + 0.2, P['brow_raise'], 8, sd,
+                      self.HAIR)
+        # кепка козирком назад
+        ctx.move_to(-58, -26)
+        ctx.curve_to(-62, -70, -30, -92, 0, -92)
+        ctx.curve_to(30, -92, 62, -70, 58, -26)
+        ctx.curve_to(20, -36, -20, -36, -58, -26)
+        ctx.close_path()
+        fill_ol(ctx, self.CAP, 4)
+        for d in (-10, 4):
+            ctx.move_to(-20 + d, -88)
+            ctx.curve_to(-14 + d, -70, -10 + d, -50, -8 + d, -36)
+            stroke(ctx, (0.95, 0.95, 0.95), 5)
+        ctx.move_to(-56, -30)
+        ctx.curve_to(-80, -26, -96, -34, -100, -44)
+        ctx.curve_to(-86, -50, -70, -46, -56, -42)
+        ctx.close_path()
+        fill_ol(ctx, self.CAP, 3.5)
+        rrect(ctx, 6, -56, 40, 10, 2)
+        fill(ctx, (0.95, 0.95, 0.95))
+        if P['stars'] > 0:
+            for i in range(4):
+                a = P['t'] * 5 + i * math.pi / 2
+                star(ctx, 70 * math.cos(a), -110 + 18 * math.sin(a), 13, 6, 5, a)
+                fill_ol(ctx, hexc('#ffd83a'), 2.5, alpha=P['stars'])
