@@ -535,3 +535,100 @@ def dust(ctx, x, y, age):
     r = 12 + age * 40
     ell(ctx, x, y - age * 20, r, r * 0.7)
     fill(ctx, hexc('#e8d8b8'), 0.7 * (1 - age / 0.7))
+
+
+# ---------------------------------------------------------------- локація: ліс
+def draw_forest_bg(ctx, t):
+    g = cairo.LinearGradient(0, -300, 0, 900)
+    g.add_color_stop_rgb(0, *hexc('#bfe3c8'))
+    g.add_color_stop_rgb(1, *hexc('#e8f3d8'))
+    ctx.rectangle(-2000, -2000, 6000, 4000)
+    ctx.set_source(g)
+    ctx.fill()
+    rnd = random.Random(21)
+    for layer, (col, n, wmin, wmax) in enumerate((('#9cc4a0', 26, 18, 34), ('#6f9f72', 18, 26, 46))):
+        for i in range(n):
+            x = rnd.uniform(-400, 2400)
+            w = rnd.uniform(wmin, wmax)
+            ctx.rectangle(x - w / 2, -400, w, 1300)
+            fill(ctx, hexc(col))
+        for i in range(10):
+            ell(ctx, rnd.uniform(-400, 2400), rnd.uniform(-100, 150), rnd.uniform(160, 260),
+                rnd.uniform(90, 140))
+            fill(ctx, hexc('#7fb07a' if layer == 0 else '#4f8a4f'), 0.85)
+
+
+def draw_forest_mid(ctx, t):
+    g = cairo.LinearGradient(0, 640, 0, 1200)
+    g.add_color_stop_rgb(0, *hexc('#5f9440'))
+    g.add_color_stop_rgb(1, *hexc('#3f7330'))
+    ctx.rectangle(-2000, 640, 6000, 1400)
+    ctx.set_source(g)
+    ctx.fill()
+    rnd = random.Random(8)
+    # барвінок / плющ на землі
+    for i in range(420):
+        x = rnd.uniform(-300, 2300)
+        y = rnd.uniform(650, 1150)
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(rnd.uniform(0, 6.3))
+        ell(ctx, 0, 0, rnd.uniform(7, 13), rnd.uniform(4, 7))
+        fill(ctx, hexc(rnd.choice(['#6fae4a', '#4f8f36', '#87c25a'])), 0.9)
+        ctx.restore()
+    # промені сонця
+    for k in range(5):
+        x = 300 + k * 380 + 40 * math.sin(t * 0.3 + k)
+        ctx.move_to(x, -200)
+        ctx.line_to(x + 120, -200)
+        ctx.line_to(x - 160, 1100)
+        ctx.line_to(x - 330, 1100)
+        ctx.close_path()
+        fill(ctx, (1, 1, 0.85), 0.10)
+
+
+def draw_big_tree(ctx, x, base_y, w=150):
+    ctx.move_to(x - w / 2 - 30, base_y + 10)
+    ctx.curve_to(x - w / 2, base_y - 60, x - w / 2 + 10, base_y - 500, x - w / 2 + 20, -400)
+    ctx.line_to(x + w / 2 - 20, -400)
+    ctx.curve_to(x + w / 2 - 10, base_y - 500, x + w / 2, base_y - 60, x + w / 2 + 30, base_y + 10)
+    ctx.close_path()
+    ctx.save()
+    ctx.clip_preserve()
+    g = cairo.LinearGradient(x - w / 2, 0, x + w / 2, 0)
+    g.add_color_stop_rgb(0, *hexc('#8a7a5c'))
+    g.add_color_stop_rgb(0.4, *hexc('#a6987a'))
+    g.add_color_stop_rgb(1, *hexc('#5a4e3a'))
+    ctx.set_source(g)
+    ctx.fill()
+    rnd = random.Random(int(x))
+    for i in range(40):  # кора і мох
+        yy = rnd.uniform(-400, base_y)
+        xx = x + rnd.uniform(-w / 2, w / 2)
+        ctx.move_to(xx, yy)
+        ctx.line_to(xx + rnd.uniform(-4, 4), yy + rnd.uniform(30, 80))
+        stroke(ctx, hexc('#4a3f2e'), 3, 0.5)
+    for i in range(14):
+        ell(ctx, x - w / 2 + rnd.uniform(0, w * 0.6), rnd.uniform(base_y - 420, base_y),
+            rnd.uniform(12, 30), rnd.uniform(18, 40))
+        fill(ctx, hexc('#6f8f3a'), 0.55)
+    ctx.restore()
+    ctx.move_to(x - w / 2 - 30, base_y + 10)
+    ctx.curve_to(x - w / 2, base_y - 60, x - w / 2 + 10, base_y - 500, x - w / 2 + 20, -400)
+    ctx.move_to(x + w / 2 - 20, -400)
+    ctx.curve_to(x + w / 2 - 10, base_y - 500, x + w / 2, base_y - 60, x + w / 2 + 30, base_y + 10)
+    stroke(ctx, OL, 4.5)
+
+
+def draw_log(ctx, x, y=GROUND_Y, w=300, h=130):
+    rrect(ctx, x - w / 2, y - h, w, h - 10, 40)
+    fill_ol(ctx, hexc('#7a5a3a'), 4.5)
+    for k in range(4):
+        ctx.move_to(x - w / 2 + 30, y - h + 22 + k * 24)
+        ctx.line_to(x + w / 2 - 40, y - h + 22 + k * 24)
+        stroke(ctx, hexc('#5a3e26'), 3, 0.7)
+    ell(ctx, x + w / 2 - 20, y - h / 2 - 5, 30, h / 2 - 8)
+    fill_ol(ctx, hexc('#c9a06a'), 4)
+    for r in (8, 16, 24):
+        ell(ctx, x + w / 2 - 20, y - h / 2 - 5, r * 0.6, r * 1.2)
+        stroke(ctx, hexc('#8a6a42'), 2)

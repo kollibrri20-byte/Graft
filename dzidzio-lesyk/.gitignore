@@ -3,3 +3,4 @@ out/video_only.mp4
 out/seg*
 out/preview_*
 __pycache__/
+out/pavuk_*
